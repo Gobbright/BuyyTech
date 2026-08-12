@@ -1,98 +1,193 @@
-import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { promoBanners } from '../data/homeData'
+﻿import { useEffect, useState } from 'react'
+import { BadgePercent, ChevronLeft, ChevronRight } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import bestDealOne from '../../../../assets/Images/Home/Best Deal/Best-Deal-1.png'
+import bestDealTwo from '../../../../assets/Images/Home/Best Deal/Best-Deal-2.png'
+import bestDealThree from '../../../../assets/Images/Home/Best Deal/Best-Deal-3.png'
+import bestDealFour from '../../../../assets/Images/Home/Best Deal/Best-Deal-4.png'
+import bestDealFive from '../../../../assets/Images/Home/Best Deal/Best-Deal-5.png'
+
+const timerParts = [
+  { value: '15', label: 'Days' },
+  { value: '10', label: 'Hours' },
+  { value: '56', label: 'Mins' },
+  { value: '54', label: 'Secs' },
+]
+
+const dealSlides = [
+  {
+    id: 'premium-audio',
+    eyebrow: 'Best Deal',
+    title: 'Premium Audio for Every Beat',
+    description: 'Shop high-quality headphones and audio essentials with immersive sound, all-day comfort and exceptional savings.',
+    image: bestDealOne,
+    imageAlt: 'Premium headphones and audio accessories on special offer',
+    background: '#eaf7ff',
+    accent: '#0787cf',
+    href: '/categories/audio-entertainment',
+    cta: 'Shop Audio Deals',
+  },
+  {
+    id: 'performance-pc',
+    eyebrow: 'Computer Deals',
+    title: 'Powerful Computers Built to Perform',
+    description: 'Discover reliable desktop computers for business, creative work and everyday productivity at competitive prices.',
+    image: bestDealTwo,
+    imageAlt: 'High-performance desktop computer available at BuyyTech',
+    background: '#eef3ff',
+    accent: '#3157c8',
+    href: '/categories/computers',
+    cta: 'Shop Computers',
+  },
+  {
+    id: 'gaming-deal',
+    eyebrow: 'Gaming Essentials',
+    title: 'Upgrade Your Complete Gaming Setup',
+    description: 'Find responsive gaming accessories designed for accurate control, immersive play and dependable performance.',
+    image: bestDealThree,
+    imageAlt: 'Gaming accessories and equipment featured in a limited-time deal',
+    background: '#fff4e8',
+    accent: '#d85c18',
+    href: '/categories/gaming-accessories',
+    cta: 'Explore Gaming Gear',
+  },
+  {
+    id: 'smart-devices',
+    eyebrow: 'Smart Technology',
+    title: 'Smart Devices for Modern Living',
+    description: 'Make every day easier with connected smart devices combining useful features, dependable quality and great value.',
+    image: bestDealFour,
+    imageAlt: 'Latest smart devices and connected technology on sale',
+    background: '#eafaf5',
+    accent: '#087f6b',
+    href: '/categories/smart-devices',
+    cta: 'Shop Smart Devices',
+  },
+  {
+    id: 'tech-accessories',
+    eyebrow: 'Accessory Offers',
+    title: 'Essential Accessories for Your Tech',
+    description: 'Complete your setup with quality computer and laptop accessories chosen for convenience, compatibility and lasting use.',
+    image: bestDealFive,
+    imageAlt: 'Computer and laptop accessories available at special prices',
+    background: '#fff0f5',
+    accent: '#c92f6f',
+    href: '/categories/laptop-accessories',
+    cta: 'Shop Accessories',
+  },
+]
 
 export default function CategoryShowcaseSection() {
-  const [activeIndex, setActiveIndex] = useState(0)
+  const navigate = useNavigate()
+  const [activeSlide, setActiveSlide] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const slide = dealSlides[activeSlide]
 
   useEffect(() => {
+    if (paused) return undefined
+
     const intervalId = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % promoBanners.length)
-    }, 3200)
+      setActiveSlide((current) => (current + 1) % dealSlides.length)
+    }, 3800)
 
     return () => window.clearInterval(intervalId)
-  }, [])
+  }, [paused])
 
-  const visibleBanners = [
-    promoBanners[activeIndex],
-    promoBanners[(activeIndex + 1) % promoBanners.length],
-  ]
-
-  const handlePrevious = () => {
-    setActiveIndex((current) => (current === 0 ? promoBanners.length - 1 : current - 1))
+  const showPrevious = () => {
+    setActiveSlide((current) => (current === 0 ? dealSlides.length - 1 : current - 1))
   }
 
-  const handleNext = () => {
-    setActiveIndex((current) => (current + 1) % promoBanners.length)
+  const showNext = () => {
+    setActiveSlide((current) => (current + 1) % dealSlides.length)
   }
 
   return (
-    <section className="py-2 pb-0">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
-        {/* Section Header */}
-        <div className="mb-8 flex items-center justify-between gap-4">
-          <h2 className="text-[20px] sm:text-[24px] font-bold tracking-[-0.04em] text-slate-950">
-            Featured <span className="text-blue-600">Collections</span>
-          </h2>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handlePrevious}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.08)] hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
-              aria-label="Previous featured collection"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleNext}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-[0_10px_24px_rgba(15,23,42,0.08)] hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
-              aria-label="Next featured collection"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
+    <section className="py-4">
+      <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
+        <article
+          className="group relative overflow-hidden rounded-[8px] border border-slate-200 shadow-[0_14px_34px_rgba(15,23,42,0.08)] transition-colors duration-500"
+          style={{ backgroundColor: slide.background }}
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
+          aria-roledescription="carousel"
+          aria-label="Best deals"
+        >
+          <div className="grid min-h-[350px] items-center gap-5 px-5 py-8 sm:px-9 lg:min-h-[390px] lg:grid-cols-[minmax(0,0.9fr)_minmax(440px,1.1fr)] lg:px-14 lg:py-7">
+            <div className="relative z-10 max-w-[560px]" aria-live="polite">
+              <p className="inline-flex items-center gap-2 text-[13px] font-extrabold uppercase" style={{ color: slide.accent }}>
+                <span className="flex h-6 w-6 items-center justify-center rounded-full text-white" style={{ backgroundColor: slide.accent }}>
+                  <BadgePercent className="h-3.5 w-3.5" />
+                </span>
+                {slide.eyebrow}
+              </p>
 
-        <div className="grid gap-5 lg:grid-cols-2">
-          {visibleBanners.map((banner) => (
-          <article
-            key={`${banner.title}-${activeIndex}`}
-            className="relative overflow-hidden rounded-[30px] bg-white shadow-[0_20px_46px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70 transition-all duration-500"
-          >
-            <div
-              className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-              style={{ backgroundImage: `url(${banner.image})` }}
-              aria-hidden="true"
-            />
-            <div className="absolute inset-y-0 left-0 w-[72%] bg-[linear-gradient(90deg,rgba(255,255,255,0.84)_0%,rgba(255,255,255,0.48)_56%,rgba(255,255,255,0)_100%)] sm:w-[58%]" />
+              <h2 className="mt-4 max-w-[560px] text-[34px] font-bold leading-[1.1] text-slate-950 sm:text-[42px] lg:text-[48px]">
+                {slide.title}
+              </h2>
+              <p className="mt-4 max-w-[520px] text-[15px] leading-7 text-slate-600 sm:text-[16px]">{slide.description}</p>
 
-            <div className="relative flex min-h-[260px] items-center px-6 py-6 sm:px-8 sm:py-8">
-              <div className="max-w-[340px] sm:max-w-[380px]">
-                <h2 className="whitespace-pre-line text-[28px] font-bold leading-[1.15] tracking-[-0.04em] text-slate-950">
-                  {banner.title}
-                </h2>
-                {banner.subtitle ? <p className="mt-3 text-lg text-slate-700">{banner.subtitle}</p> : null}
-                <button type="button" className="mt-6 rounded-2xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_rgba(15,23,42,0.2)]">
-                  {banner.action}
-                </button>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {timerParts.map((part) => (
+                  <div key={part.label} className="min-w-[58px] rounded-[6px] border border-white bg-white/90 px-3 py-2 text-center shadow-[0_6px_16px_rgba(15,23,42,0.06)]">
+                    <p className="text-[20px] font-extrabold leading-none text-slate-950">{part.value}</p>
+                    <p className="mt-1 text-[10px] font-bold text-slate-500">{part.label}</p>
+                  </div>
+                ))}
               </div>
-            </div>
-          </article>
-          ))}
-        </div>
 
-        <div className="mt-4 flex justify-center gap-2">
-          {promoBanners.map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={`Show promo banner ${index + 1}`}
-              className={`h-2 rounded-full transition-all ${index === activeIndex ? 'w-7 bg-blue-600' : 'w-2 bg-slate-300'}`}
-            />
-          ))}
-        </div>
+              <button
+                type="button"
+                onClick={() => navigate(slide.href)}
+                className="mt-6 min-h-12 rounded-[6px] px-7 text-[14px] font-extrabold text-white shadow-[0_10px_22px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5"
+                style={{ backgroundColor: slide.accent }}
+              >
+                {slide.cta}
+              </button>
+            </div>
+
+            <div className="relative flex min-h-[290px] w-full items-start justify-center self-start sm:min-h-[340px] lg:min-h-[370px]">
+              <img
+                key={slide.id}
+                src={slide.image}
+                alt={slide.imageAlt}
+                className="h-[290px] w-full object-contain object-top drop-shadow-[0_24px_34px_rgba(15,23,42,0.18)] sm:h-[340px] lg:h-[390px]"
+              />
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={showPrevious}
+            className="absolute left-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm transition hover:bg-white hover:text-[#0787cf] lg:flex"
+            aria-label="Previous best deal"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={showNext}
+            className="absolute right-3 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-sm transition hover:bg-white hover:text-[#0787cf] lg:flex"
+            aria-label="Next best deal"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+
+          <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2">
+            {dealSlides.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveSlide(index)}
+                className={`h-2 rounded-full transition-all ${index === activeSlide ? 'w-7' : 'w-2 bg-slate-400/45'}`}
+                style={index === activeSlide ? { backgroundColor: slide.accent } : undefined}
+                aria-label={`Show deal ${index + 1}: ${item.title}`}
+                aria-current={index === activeSlide ? 'true' : undefined}
+              />
+            ))}
+          </div>
+        </article>
       </div>
     </section>
   )

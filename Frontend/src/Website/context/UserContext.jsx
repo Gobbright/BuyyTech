@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState } from 'react'
-import { createItem, fetchItems, updateItem } from '../../api'
+import { createItem, deleteItem, fetchItems, updateItem } from '../../api'
 import { STORAGE_KEYS } from '../../constants/storageKeys'
 import { buildOrderId, parsePrice } from '../utils/commerce'
 
@@ -28,6 +28,14 @@ function mergeStoredLocation(user) {
   }
 }
 
+function normalizeAuthResponse(response, fallbackToken = '') {
+  const profile = response?.user || response?.data?.user || response
+  const token = response?.token || response?.data?.token || fallbackToken || profile?.token
+
+  if (!profile || !token) return null
+  return { ...profile, token }
+}
+
 function persistSession(user) {
   const nextUser = user?.token ? user : null
 
@@ -39,6 +47,17 @@ function persistSession(user) {
 
   localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(nextUser))
   localStorage.setItem(STORAGE_KEYS.TOKEN, nextUser.token)
+}
+
+function getDeliveryDays(location = {}) {
+  const text = [location.state, location.city, location.area, location.district, location.label].filter(Boolean).join(' ').toLowerCase()
+  return /tamil\s*nadu|tamilnadu|chennai|madurai|trichy|tiruchirappalli|coimbatore|salem|tirunelveli|erode|vellore|thanjavur|dindigul|karur|hosur|kanchipuram|tiruppur/.test(text) ? 10 : 14
+}
+
+function estimateDeliveryDate(location) {
+  const date = new Date()
+  date.setDate(date.getDate() + getDeliveryDays(location))
+  return date.toISOString().slice(0, 10)
 }
 
 export function UserProvider({ children }) {
@@ -66,7 +85,7 @@ export function UserProvider({ children }) {
         }
 
         const profile = await fetchItems('/auth/me')
-        const sessionUser = mergeStoredLocation({ ...profile, token: parsedUser.token })
+        const sessionUser = mergeStoredLocation(normalizeAuthResponse(profile, parsedUser.token))
         setUser(sessionUser)
         persistSession(sessionUser)
       } catch {
@@ -80,30 +99,46 @@ export function UserProvider({ children }) {
     bootstrapSession()
   }, [])
 
-  const login = async (email, password) => {
-    const sessionUser = mergeStoredLocation(await createItem('/auth/login', {
+  const requestLoginOtp = (email, password) =>
+    createItem('/auth/login/request-otp', {
       email: email.trim(),
       password,
-    }))
+    })
+
+  const verifyLoginOtp = async ({ email, otp }) => {
+    const response = await createItem('/auth/login/verify-otp', {
+      email: email.trim(),
+      otp: otp.trim(),
+    })
+    const sessionUser = mergeStoredLocation(normalizeAuthResponse(response))
     setUser(sessionUser)
     persistSession(sessionUser)
     return sessionUser
   }
 
   const sendRegistrationOtp = (payload) =>
-    createItem('/auth/send-otp', payload)
+    createItem('/auth/register/request-otp', payload)
 
-  const verifyRegistrationOtp = ({ email, otp }) =>
-    createItem('/auth/verify-otp', {
+  const verifyRegistrationOtp = async ({ email, otp }) => {
+    const response = await createItem('/auth/register/verify-otp', {
       email: email.trim(),
       otp: otp.trim(),
     })
+    const sessionUser = mergeStoredLocation(normalizeAuthResponse(response))
+    setUser(sessionUser)
+    persistSession(sessionUser)
+    return sessionUser
+  }
 
-  const register = async ({ registrationToken, password }) => {
-    const sessionUser = mergeStoredLocation(await createItem('/auth/register', {
-      registrationToken,
-      password,
-    }))
+  const requestGoogleOtp = (payload) =>
+    createItem('/auth/google/request-otp', payload)
+
+  const verifyGoogleOtp = (payload) =>
+    createItem('/auth/google/verify-otp', payload)
+
+  const completeGoogleOnboarding = async (payload) => {
+    const response = await createItem('/auth/google/complete', payload)
+    const sessionUser = mergeStoredLocation(normalizeAuthResponse(response))
     setUser(sessionUser)
     persistSession(sessionUser)
     return sessionUser
@@ -114,7 +149,7 @@ export function UserProvider({ children }) {
     if (!savedUser?.token) return null
 
     const profile = await fetchItems('/auth/me')
-    const sessionUser = mergeStoredLocation({ ...profile, token: savedUser.token })
+    const sessionUser = mergeStoredLocation(normalizeAuthResponse(profile, savedUser.token))
     setUser(sessionUser)
     persistSession(sessionUser)
     return sessionUser
@@ -148,6 +183,42 @@ export function UserProvider({ children }) {
         console.error('Failed to persist location:', error)
       }
     }
+  }
+
+  const saveAddress = async (payload, addressId = '') => {
+    const response = addressId
+      ? await updateItem('/auth/me/addresses', addressId, payload)
+      : await createItem('/auth/me/addresses', payload)
+    await refreshProfile().catch(() => null)
+    return response.addresses || response.data || []
+  }
+
+  const deleteAddress = async (addressId) => {
+    const response = await deleteItem('/auth/me/addresses', addressId)
+    await refreshProfile().catch(() => null)
+    return response.data || []
+  }
+
+  const loadAddresses = async () => {
+    const response = await fetchItems('/auth/me/addresses')
+    return response.data || []
+  }
+
+  const loadNotifications = async () => {
+    const response = await fetchItems('/auth/me/notifications')
+    return response.data || []
+  }
+
+  const markNotificationsRead = () => updateItem('/auth/me/notifications/read-all', null, {})
+
+  const loadMyOrders = async () => {
+    const response = await fetchItems('/orders/my')
+    return response.data || []
+  }
+
+  const loadMyReviews = async () => {
+    const response = await fetchItems('/products/reviews/mine')
+    return response.data || []
   }
 
   const addToCart = (product, quantity = 1) => {
@@ -199,7 +270,8 @@ export function UserProvider({ children }) {
       customerName: billingName || user?.name || 'Guest User',
       customerEmail: billingEmail || user?.email || 'guest@buyytech.com',
       location: savedLocation?.label || user?.savedLocation?.label || user?.address || 'Location not added',
-      estimatedDelivery: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      deliveryDays: getDeliveryDays(savedLocation || user?.savedLocation || {}),
+      estimatedDelivery: estimateDeliveryDate(savedLocation || user?.savedLocation || {}),
       items,
     }
 
@@ -257,9 +329,9 @@ export function UserProvider({ children }) {
         orders,
         wishlist,
         isLoading,
-        login,
+        requestLoginOtp,
+        verifyLoginOtp,
         logout,
-        register,
         refreshProfile,
         updateUserLocation,
         addToCart,
@@ -267,8 +339,20 @@ export function UserProvider({ children }) {
         removeFromCart,
         clearCart,
         placeOrder,
+        getDeliveryDays,
+        estimateDeliveryDate,
         sendRegistrationOtp,
         verifyRegistrationOtp,
+        requestGoogleOtp,
+        verifyGoogleOtp,
+        completeGoogleOnboarding,
+        saveAddress,
+        deleteAddress,
+        loadAddresses,
+        loadNotifications,
+        markNotificationsRead,
+        loadMyOrders,
+        loadMyReviews,
         addToWishlist,
         removeFromWishlist,
         isInWishlist,

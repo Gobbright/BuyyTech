@@ -236,6 +236,21 @@ productSchema.index(
 );
 
 export const productCollections = {
+  Computers: "computerproducts",
+  "Computer Components": "computercomponentproducts",
+  "Laptop & Computer Accessories": "laptopcomputeraccessoryproducts",
+  "Storage Devices": "storagedeviceproducts",
+  "Networking Devices": "networkingdeviceproducts",
+  "Monitors & Displays": "monitordisplayproducts",
+  "Printers & Scanners": "printerscannerproducts",
+  "CCTV & Security Systems": "cctvsecurityproducts",
+  "Mobile & Tablet Accessories": "mobiletabletaccessoryproducts",
+  "Audio & Entertainment": "audioentertainmentproducts",
+  "Gaming Accessories": "gamingaccessoryproducts",
+  "Smart Devices": "smartdeviceproducts",
+  "Power & Backup": "powerbackupproducts",
+  "Office & IT Essentials": "officeitessentialproducts",
+  // Keep legacy collections registered so existing local data is not orphaned.
   Mobiles: "mobileproducts",
   Laptops: "laptopproducts",
   Audio: "audioproducts",
@@ -245,10 +260,12 @@ export const productCollections = {
 
 export const productCategories = Object.keys(productCollections);
 
-export const getProductModelByCategory = (category = "Mobiles") => {
-  const normalizedCategory = productCollections[category] ? category : "Mobiles";
+export const getProductModelByCategory = (category = "Computers") => {
+  const normalizedCategory = String(category || "").trim();
+  if (!normalizedCategory) throw new Error("Product category is required.");
   const modelName = `${normalizedCategory.replace(/[^a-z0-9]/gi, "")}Product`;
-  const collectionName = productCollections[normalizedCategory];
+  const collectionName = productCollections[normalizedCategory]
+    || normalizedCategory.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 48) + "products";
 
   return mongoose.models[modelName] || mongoose.model(modelName, productSchema, collectionName);
 };
@@ -262,6 +279,6 @@ export const getAllProductModels = () =>
 export const LegacyProduct =
   mongoose.models.LegacyProduct || mongoose.model("LegacyProduct", productSchema, "products");
 
-const Product = getProductModelByCategory("Mobiles");
+const Product = getProductModelByCategory("Computers");
 
 export default Product;

@@ -15,6 +15,9 @@ export default function Users() {
   const [editingUser, setEditingUser] = useState(null);
   const [editForm, setEditForm] = useState(null);
 
+  const totalVerifiedUsers = users.filter((user) => user.emailVerifiedAt || user.emailVerified).length;
+  const googleUsers = users.filter((user) => user.signupMethod === "google-email-otp").length;
+
   useEffect(() => {
     const loadUsers = async () => {
       try {
@@ -117,8 +120,23 @@ export default function Users() {
       <div className="mb-5">
         <h2 className="text-2xl font-extrabold text-slate-950">Users</h2>
         <p className="mt-1 text-sm font-semibold text-slate-500">
-          All customer data list.
+          All registered customer data list. Passwords and secure tokens are never shown here.
         </p>
+      </div>
+
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Total Customers</p>
+          <p className="mt-2 text-2xl font-black text-slate-950">{users.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Verified Emails</p>
+          <p className="mt-2 text-2xl font-black text-emerald-600">{totalVerifiedUsers}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Google OTP Users</p>
+          <p className="mt-2 text-2xl font-black text-[#2f5bea]">{googleUsers}</p>
+        </div>
       </div>
 
       {isMainAdmin && (
@@ -149,7 +167,7 @@ export default function Users() {
 
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="admin-responsive-table w-full min-w-[860px] text-left">
+          <table className="admin-responsive-table w-full min-w-[1120px] text-left">
             <thead>
               <tr className="border-b border-slate-100 text-xs uppercase tracking-[0.12em] text-slate-400">
                 <th className="px-5 py-4 font-extrabold">User ID</th>
@@ -157,6 +175,9 @@ export default function Users() {
                 <th className="px-5 py-4 font-extrabold">Phone</th>
                 <th className="px-5 py-4 font-extrabold">Email</th>
                 <th className="px-5 py-4 font-extrabold">City</th>
+                <th className="px-5 py-4 font-extrabold">Data</th>
+                <th className="px-5 py-4 font-extrabold">Method</th>
+                <th className="px-5 py-4 font-extrabold">Verified</th>
                 <th className="px-5 py-4 font-extrabold">Orders</th>
                 <th className="px-5 py-4 font-extrabold">Status</th>
                 <th className="px-5 py-4 font-extrabold">Action</th>
@@ -173,6 +194,21 @@ export default function Users() {
                   <td data-label="Phone" className="px-5 py-4 font-semibold text-slate-600">{user.phone}</td>
                   <td data-label="Email" className="px-5 py-4 font-semibold text-slate-600">{user.email}</td>
                   <td data-label="City" className="px-5 py-4 font-semibold text-slate-600">{user.city || "-"}</td>
+                  <td data-label="Data" className="px-5 py-4 text-xs font-bold text-slate-500">
+                    <p>{user.addresses?.length || 0} addresses</p>
+                    <p className="mt-1">{user.notifications?.length || 0} notifications</p>
+                    <p className="mt-1">{user.giftCoupons?.length || 0} coupons</p>
+                  </td>
+                  <td data-label="Method" className="px-5 py-4">
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-600">
+                      {user.signupMethod === "google-email-otp" ? "Google OTP" : "Email OTP"}
+                    </span>
+                  </td>
+                  <td data-label="Verified" className="px-5 py-4">
+                    <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${user.emailVerifiedAt || user.emailVerified ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                      {user.emailVerifiedAt || user.emailVerified ? "Verified" : "Pending"}
+                    </span>
+                  </td>
                   <td data-label="Orders" className="px-5 py-4 font-extrabold text-[#2f5bea]">{user.orders || 0}</td>
                   <td data-label="Status" className="px-5 py-4">
                     <span className="rounded-full bg-[#eef4ff] px-3 py-1 text-xs font-extrabold text-[#2f5bea]">

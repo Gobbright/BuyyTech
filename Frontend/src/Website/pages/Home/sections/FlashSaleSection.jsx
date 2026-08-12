@@ -1,10 +1,10 @@
-import { Zap, Clock } from 'lucide-react'
+﻿import { Zap, Clock } from 'lucide-react'
 import { flashSale } from '../data/homeData'
 
 export default function FlashSaleSection() {
   return (
     <section className="py-7">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
+      <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-r from-amber-400 via-red-400 to-rose-500 shadow-[0_24px_48px_rgba(244,63,94,0.25)]">
           {/* Animated background elements */}
           <div className="absolute inset-0 opacity-20">
@@ -63,7 +63,7 @@ export default function FlashSaleSection() {
                   </div>
 
                   {/* Product details */}
-                  <div className="rounded-[16px] bg-white/30 backdrop-blur-sm px-4 py-3 border border-white/40">
+                  <div className="rounded-[8px] bg-white/30 backdrop-blur-sm px-4 py-3 border border-white/40">
                     <p className="text-[13px] font-bold text-white/90 uppercase tracking-[0.08em]">
                       {flashSale.productHighlight.spec}
                     </p>

@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+﻿import nodemailer from "nodemailer";
 
 const sentMessages = [];
 
@@ -18,19 +18,19 @@ const customerEmail = "customer@example.com";
 const adminEmail = "admin@example.com";
 const order = {
   _id: "order-1",
-  orderCode: "SVFS-1001",
+  orderCode: "BUYY-1001",
   customer: "Venkatesh",
   email: customerEmail,
   phone: "9876543210",
   address: "Chennai",
-  product: "Silk Saree",
+  product: "Wireless Headphones",
   amount: 2500,
   paymentMethod: "Online",
   paymentStatus: "Paid",
   status: "Delivered",
   date: "2026-08-06",
   time: "10:00 AM",
-  items: [{ name: "Silk Saree", quantity: 1, price: 2500, total: 2500 }],
+  items: [{ name: "Wireless Headphones", quantity: 1, price: 2500, total: 2500 }],
 };
 
 await mail.sendOtpMail({
@@ -50,7 +50,7 @@ await mail.sendOrderConfirmationMail({ to: customerEmail, order });
 await mail.sendOrderNotificationMail({ to: adminEmail, order });
 await mail.sendReviewNotificationMail({
   to: adminEmail,
-  product: { name: "Silk Saree", productCode: "SS-1" },
+  product: { name: "Wireless Headphones", productCode: "SS-1" },
   review: {
     name: "Venkatesh",
     email: customerEmail,
@@ -77,13 +77,13 @@ const checks = {
     message.html.includes('data-svfs-mail-shell="true"')
   ),
   allHaveLogo: sentMessages.every((message) =>
-    message.html.includes("cid:svfs-brand-logo")
+    message.html.includes("cid:buyytech-brand-logo")
   ),
   allHaveFooter: sentMessages.every((message) =>
     message.html.includes("Warm regards")
   ),
   allHaveAttachment: sentMessages.every((message) =>
-    message.attachments?.some((attachment) => attachment.cid === "svfs-brand-logo")
+    message.attachments?.some((attachment) => attachment.cid === "buyytech-brand-logo")
   ),
 };
 

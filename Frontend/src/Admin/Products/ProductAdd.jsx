@@ -92,7 +92,7 @@ const totalSizeStock = (entries = []) =>
     return total + (Number.isFinite(quantity) && quantity > 0 ? Math.floor(quantity) : 0);
   }, 0);
 
-export default function ProductAdd({ initialCategory = "Mobiles" }) {
+export default function ProductAdd({ initialCategory = "" }) {
   const navigate = useNavigate();
   const { categoryName } = useParams();
   const routeCategory = categoryName ? decodeURIComponent(categoryName) : initialCategory;
@@ -126,7 +126,19 @@ export default function ProductAdd({ initialCategory = "Mobiles" }) {
     let active = true;
     apiRequest("/categories")
       .then((result) => {
-        if (active) setCategories(normalizeCategories(result.data || []));
+        if (!active) return;
+        const nextCategories = normalizeCategories(result.data || []);
+        setCategories(nextCategories);
+        const routeMatch = nextCategories.find((category) => category.name === routeCategory);
+        const firstCategory = routeMatch || nextCategories[0];
+        if (!firstCategory) return;
+        setSelectedCategory(firstCategory.name);
+        setForm((current) => ({
+          ...current,
+          subcategory: firstCategory.subcategories.includes(current.subcategory)
+            ? current.subcategory
+            : firstCategory.subcategories[0] || "",
+        }));
       })
       .catch(() => {
         if (active) setMessage("Categories could not be loaded. Please refresh.");
@@ -134,7 +146,7 @@ export default function ProductAdd({ initialCategory = "Mobiles" }) {
     return () => {
       active = false;
     };
-  }, [setMessage]);
+  }, [routeCategory, setMessage]);
 
   const imagesRef = useRef(images);
 

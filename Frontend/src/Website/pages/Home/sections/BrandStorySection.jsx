@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { categories } from '../data/homeData'
@@ -38,18 +38,16 @@ export default function BrandStorySection() {
 
   useEffect(() => {
     updateScrollState()
+    window.addEventListener('resize', updateScrollState)
 
-    const handleResize = () => updateScrollState()
-    window.addEventListener('resize', handleResize)
-
-    return () => window.removeEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', updateScrollState)
   }, [])
 
   const scrollCategories = (direction) => {
     const node = scrollRef.current
     if (!node) return
 
-    node.scrollBy({ left: direction * 280, behavior: 'smooth' })
+    node.scrollBy({ left: direction * 250, behavior: 'smooth' })
     window.setTimeout(updateScrollState, 250)
   }
 
@@ -59,61 +57,58 @@ export default function BrandStorySection() {
   }
 
   return (
-    <section className="py-2 pb-0">
-      <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
-        <div className="relative overflow-hidden rounded-[34px] border border-slate-200 bg-[linear-gradient(180deg,#ffffff,#f6faff)] shadow-[0_24px_60px_rgba(15,23,42,0.08)]">
-          <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(37,99,235,0.28),transparent)]" />
-          <h2 className="w-full py-2 text-center text-[16px] font-bold tracking-[-0.04em] text-slate-950 sm:text-[18px]">
-            Shop by <span className="text-blue-600">Category</span>
-          </h2>
-
-          <div className="px-2 pb-2">
-            <div
-              ref={scrollRef}
-              onScroll={updateScrollState}
-              className="flex gap-4 overflow-x-auto px-1 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            >
-              {categories.map((category) => (
-                <button
-                  key={category.name}
-                  type="button"
-                  onClick={() => handleCategoryClick(category)}
-                  className="group flex w-[178px] shrink-0 flex-col items-center justify-center rounded-[28px] border border-slate-200 bg-white px-4 py-5 text-center shadow-[0_14px_32px_rgba(15,23,42,0.08)] transition duration-300 hover:-translate-y-1.5 hover:scale-[1.04] hover:border-blue-200 hover:shadow-[0_22px_44px_rgba(37,99,235,0.16)]"
-                >
-                  <div className="grid h-24 w-full place-items-center rounded-[24px] border border-slate-100 bg-[radial-gradient(circle_at_top,#ffffff,#eef4ff_72%,#e0ecff)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] transition duration-300 group-hover:scale-[1.03] group-hover:border-blue-100">
-                    <img
-                      src={category.image}
-                      alt={category.name}
-                      className="block max-h-16 max-w-[76%] object-contain transition duration-300 group-hover:scale-110"
-                    />
-                  </div>
-                  <span className="mt-4 text-[14px] font-semibold leading-5 text-slate-800">{category.name}</span>
-                </button>
-              ))}
-            </div>
-
-            {canScrollLeft ? (
-              <button
-                type="button"
-                onClick={() => scrollCategories(-1)}
-                className="absolute left-4 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 shadow-[0_10px_24px_rgba(15,23,42,0.12)] transition hover:text-blue-600"
-                aria-label="Scroll categories left"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-            ) : null}
-
-            {canScrollRight ? (
-              <button
-                type="button"
-                onClick={() => scrollCategories(1)}
-                className="absolute right-4 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 shadow-[0_10px_24px_rgba(15,23,42,0.12)] transition hover:text-blue-600"
-                aria-label="Scroll categories right"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            ) : null}
+    <section className="py-3">
+      <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
+        <div className="mb-3 flex items-end justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-black text-[#168fda]">
+              <span className="h-3 w-3 rounded-full bg-[#168fda]" />
+              Categories
+            </p>
+            <h2 className="mt-1 text-[22px] font-bold tracking-[-0.03em] text-slate-950">Browse by Category</h2>
           </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => scrollCategories(-1)}
+              disabled={!canScrollLeft}
+              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-sky-300 bg-white text-[#168fda] shadow-[0_8px_18px_rgba(14,165,233,0.10)] disabled:opacity-40"
+              aria-label="Scroll categories left"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollCategories(1)}
+              disabled={!canScrollRight}
+              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-sky-300 bg-white text-[#168fda] shadow-[0_8px_18px_rgba(14,165,233,0.10)] disabled:opacity-40"
+              aria-label="Scroll categories right"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={scrollRef}
+          onScroll={updateScrollState}
+          className="flex gap-5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {categories.slice(0, 9).map((category) => (
+            <button
+              key={category.name}
+              type="button"
+              onClick={() => handleCategoryClick(category)}
+              className="group flex min-h-[118px] w-[126px] shrink-0 flex-col items-center justify-center rounded-[8px] border border-sky-100 bg-white px-3 py-4 text-center shadow-[0_12px_28px_rgba(14,116,144,0.07)] transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-[0_18px_34px_rgba(14,116,144,0.12)]"
+            >
+              <img
+                src={category.image}
+                alt={category.name}
+                className="h-12 w-auto object-contain drop-shadow-[0_10px_16px_rgba(15,23,42,0.10)] transition group-hover:scale-105"
+              />
+              <span className="mt-3 line-clamp-1 text-[12px] font-bold text-slate-800">{category.name}</span>
+            </button>
+          ))}
         </div>
       </div>
     </section>

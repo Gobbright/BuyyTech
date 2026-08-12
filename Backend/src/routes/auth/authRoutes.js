@@ -10,7 +10,8 @@ import {
   getUsers,
   loginAdmin,
   quickLoginDeliveryPartner,
-  loginUser,
+  requestLoginOtp,
+  verifyLoginOtp,
   requestGoogleOnboardingOtp,
   verifyGoogleOnboardingOtp,
   completeGoogleOnboarding,
@@ -45,7 +46,9 @@ router.get("/demo-admins", getDemoAdmins);
 router.post("/register", requestRegisterOtp);
 router.post("/register/request-otp", requestRegisterOtp);
 router.post("/register/verify-otp", verifyRegisterOtp);
-router.post("/login", loginUser);
+router.post("/login", requestLoginOtp);
+router.post("/login/request-otp", requestLoginOtp);
+router.post("/login/verify-otp", verifyLoginOtp);
 router.post("/google/request-otp", requestGoogleOnboardingOtp);
 router.post("/google/verify-otp", verifyGoogleOnboardingOtp);
 router.post("/google/complete", completeGoogleOnboarding);

@@ -17,7 +17,7 @@ const authOtpSchema = new mongoose.Schema(
     },
     purpose: {
       type: String,
-      enum: ["register", "google-onboarding", "password-reset", "account-password-change"],
+      enum: ["register", "login", "google-onboarding", "password-reset", "account-password-change"],
       required: true,
       index: true,
     },

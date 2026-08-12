@@ -1,132 +1,199 @@
-import { Link } from 'react-router-dom'
+﻿import { Link } from 'react-router-dom'
+import { ArrowRight, BadgeCheck, Headphones, Mail, PackageCheck, RotateCcw, ShieldCheck, Truck } from 'lucide-react'
 import { FaFacebookF, FaInstagram, FaTwitter, FaYoutube } from 'react-icons/fa'
-import { FaDisplay, FaHeadphonesSimple, FaShieldHalved } from 'react-icons/fa6'
-import { serviceHighlights } from '../../pages/Home/data/homeData'
+import { FaApple, FaCcAmex, FaCcMastercard, FaCcPaypal, FaCcVisa, FaGooglePay } from 'react-icons/fa6'
 import buyyTechLogo from '../../../assets/Images/BuyyTech_logo_removebg.png'
 
-const socialIcons = [FaFacebookF, FaTwitter, FaInstagram, FaYoutube]
-const serviceIcons = [FaShieldHalved, FaDisplay, FaHeadphonesSimple, FaShieldHalved]
+const trustItems = [
+  { title: 'Genuine Products', detail: 'Verified tech and accessories', icon: BadgeCheck },
+  { title: 'Secure Payments', detail: 'Protected online checkout', icon: ShieldCheck },
+  { title: 'Fast Delivery', detail: 'Reliable shipping across India', icon: Truck },
+  { title: 'Easy Returns', detail: 'Simple support when needed', icon: RotateCcw },
+]
+
+const socialLinks = [
+  { label: 'Facebook', href: 'https://www.facebook.com/', icon: FaFacebookF },
+  { label: 'Twitter', href: 'https://twitter.com/', icon: FaTwitter },
+  { label: 'Instagram', href: 'https://www.instagram.com/', icon: FaInstagram },
+  { label: 'YouTube', href: 'https://www.youtube.com/', icon: FaYoutube },
+]
+
+const paymentIcons = [
+  { label: 'Visa', icon: FaCcVisa },
+  { label: 'Mastercard', icon: FaCcMastercard },
+  { label: 'American Express', icon: FaCcAmex },
+  { label: 'PayPal', icon: FaCcPaypal },
+  { label: 'Apple Pay', icon: FaApple },
+  { label: 'Google Pay', icon: FaGooglePay },
+]
+
 const footerGroups = [
   {
     title: 'Shop',
     items: [
-      { label: 'Shop All', to: '/shop' },
-      { label: 'Collections', to: '/collections' },
-      { label: 'Deals', to: '/deals' },
-      { label: 'Brands', to: '/brands' },
+      { label: 'All Products', to: '/shop' },
+      { label: 'Laptops', to: '/categories/laptops' },
+      { label: 'Computers', to: '/categories/computers' },
+      { label: 'Components', to: '/categories/computer-components' },
+      { label: 'Gaming', to: '/categories/gaming-accessories' },
+      { label: 'Today\'s Deals', to: '/deals' },
     ],
   },
   {
-    title: 'Customer Service',
+    title: 'Customer Care',
     items: [
-      { label: 'FAQ', to: '/faq' },
-      { label: 'Track Orders', to: '/track-orders' },
-      { label: 'Cart', to: '/cart' },
-      { label: 'Support Center', to: '/support' },
+      { label: 'Track Your Order', to: '/track-orders' },
+      { label: 'Orders', to: '/orders' },
+      { label: 'Shipping & Delivery', to: '/support' },
+      { label: 'Returns & Refunds', to: '/support' },
+      { label: 'Frequently Asked Questions', to: '/faq' },
+      { label: 'Contact Support', to: '/support' },
     ],
   },
   {
-    title: 'Policies',
+    title: 'BuyyTech',
     items: [
+      { label: 'About Us', to: '/support' },
+      { label: 'Our Brands', to: '/brands' },
+      { label: 'Tech Blog', to: '/blog' },
       { label: 'Privacy Policy', to: '/privacy-policy' },
       { label: 'Terms & Conditions', to: '/terms-conditions' },
-      { label: 'My Orders', to: '/orders' },
-      { label: 'My Account', to: '/account' },
     ],
   },
   {
-    title: 'Account',
+    title: 'My Account',
     items: [
+      { label: 'Account Overview', to: '/account' },
+      { label: 'Order History', to: '/orders' },
+      { label: 'Wishlist', to: '/shop' },
       { label: 'Sign In', to: '/login' },
-      { label: 'Register', to: '/register' },
-      { label: 'Payment', to: '/payment' },
-      { label: 'Blog', to: '/blog' },
+      { label: 'Create Account', to: '/register' },
     ],
   },
 ]
 
-function BrandMark() {
-  return (
-    <div className="inline-flex items-center gap-2">
-      <img src={buyyTechLogo} alt="Buyy Tech" className="h-12 w-auto object-contain" />
-    </div>
-  )
-}
-
 export default function WebsiteFooter() {
   return (
-    <footer className="w-full border-t border-sky-100 bg-[linear-gradient(180deg,rgba(240,249,255,0.92),rgba(224,242,254,0.82))] pb-4 pt-8 sm:pt-3">
-      <div className="w-full">
-        <div className="mb-3 grid gap-3 px-4 py-0 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8 xl:px-10 2xl:px-14">
-          {serviceHighlights.map((item, index) => {
-            const Icon = serviceIcons[index]
+    <footer className="mt-8 w-full text-white">
+      <section className="border-y border-sky-100 bg-white text-slate-900" aria-label="Shopping benefits">
+        <div className="mx-auto grid w-full max-w-[1480px] grid-cols-2 gap-px bg-slate-200 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {trustItems.map((item) => {
+            const Icon = item.icon
             return (
-              <div
-                key={item.label}
-                className="group flex min-h-[86px] items-center gap-3 rounded-[18px] border border-sky-100 bg-white/78 px-4 py-3 text-left shadow-[0_14px_34px_rgba(15,23,42,0.06)] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:bg-white hover:shadow-[0_20px_44px_rgba(14,116,144,0.12)]"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] border border-blue-100 bg-[linear-gradient(180deg,#f8fcff,#e5f4ff)] text-blue-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] transition group-hover:scale-105">
+              <div key={item.title} className="flex min-h-[94px] items-center gap-3 bg-white px-3 py-4 sm:px-5">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[6px] bg-sky-50 text-[#0787cf]">
                   <Icon className="h-5 w-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[18px] font-black leading-none tracking-[-0.03em] text-slate-950">{item.label}</p>
-                  <p className="mt-1.5 text-[12px] font-semibold leading-4 text-slate-500">{item.detail}</p>
-                </div>
+                </span>
+                <span className="min-w-0">
+                  <strong className="block text-[12px] font-extrabold text-slate-950 sm:text-[13px]">{item.title}</strong>
+                  <span className="mt-1 block text-[10px] leading-4 text-slate-500 sm:text-[11px]">{item.detail}</span>
+                </span>
               </div>
             )
           })}
         </div>
+      </section>
 
-        <div className="w-full border-t border-sky-200 bg-[linear-gradient(180deg,rgba(230,245,255,0.92),rgba(244,251,255,0.88))] px-6 py-4 text-slate-900 backdrop-blur-md sm:px-6 lg:px-8 xl:px-10 2xl:px-14">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_repeat(4,0.8fr)_1fr]">
-            <div>
-              <BrandMark />
-              <p className="mt-4 max-w-[260px] font-body text-[15px] leading-7 text-slate-600">
-                Your one-stop destination for the best tech products and accessories.
-              </p>
-              <div className="mt-5 flex gap-3 text-slate-600">
-                {socialIcons.map((Icon, index) => (
-                  <span key={index} className="flex h-10 w-10 items-center justify-center rounded-full border border-sky-100 bg-white/50 transition duration-300 hover:-translate-y-1 hover:scale-105 hover:bg-sky-100 hover:text-blue-700">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                ))}
+      <div className="bg-[#062b46]">
+        <div className="mx-auto w-full max-w-[1480px] px-4 sm:px-6 lg:px-8">
+          <section className="flex flex-col gap-5 border-b border-white/10 py-7 md:flex-row md:items-center md:justify-between">
+            <div className="flex items-center gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] bg-[#0787cf] text-white">
+                <Headphones className="h-6 w-6" />
+              </span>
+              <div>
+                <h2 className="text-lg font-extrabold text-white sm:text-xl">Need help with your order?</h2>
+                <p className="mt-1 text-[12px] text-sky-100/70">Our support team is ready to help with products, payments and delivery.</p>
               </div>
             </div>
+            <div className="flex flex-wrap gap-3">
+              <Link to="/track-orders" className="inline-flex h-10 items-center gap-2 rounded-[6px] bg-white px-4 text-[12px] font-bold text-[#062b46] transition hover:bg-sky-50">
+                <PackageCheck className="h-4 w-4" />
+                Track order
+              </Link>
+              <Link to="/support" className="inline-flex h-10 items-center gap-2 rounded-[6px] border border-sky-300/40 px-4 text-[12px] font-bold text-white transition hover:border-sky-300 hover:bg-white/5">
+                Help center
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </section>
+
+          <div className="grid gap-10 py-10 md:grid-cols-2 lg:grid-cols-[1.35fr_repeat(4,0.8fr)]">
+            <section>
+              <img src={buyyTechLogo} alt="BuyyTech" className="h-12 w-auto object-contain brightness-0 invert" />
+              <p className="mt-5 max-w-[320px] text-[12px] leading-6 text-sky-100/70">
+                Genuine electronics, dependable service and straightforward shopping for homes, professionals and growing businesses.
+              </p>
+
+              <a href="mailto:info.buyytech@gmail.com" className="mt-5 inline-flex items-center gap-2 text-[12px] font-bold text-white transition hover:text-sky-300">
+                <Mail className="h-4 w-4 text-sky-300" />
+                info.buyytech@gmail.com
+              </a>
+
+              <div className="mt-6 flex gap-2">
+                {socialLinks.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={item.label}
+                      className="group flex h-9 w-9 items-center justify-center rounded-[6px] border border-white/15 text-sky-100/80 transition hover:border-sky-400 hover:bg-[#0787cf] hover:text-white"
+                    >
+                      <Icon className="h-3.5 w-3.5 transition group-hover:scale-110" />
+                    </a>
+                  )
+                })}
+              </div>
+            </section>
 
             {footerGroups.map((group) => (
-              <div key={group.title}>
-                <h3 className="text-[18px] font-semibold">{group.title}</h3>
-                <ul className="mt-4 space-y-2.5 font-body text-[15px] text-slate-600">
+              <section key={group.title}>
+                <h3 className="text-[12px] font-extrabold uppercase text-white">{group.title}</h3>
+                <span className="mt-3 block h-0.5 w-8 bg-[#0787cf]" />
+                <ul className="mt-5 space-y-3">
                   {group.items.map((item) => (
                     <li key={item.label}>
-                      <Link className="transition hover:text-blue-700" to={item.to}>
+                      <Link to={item.to} className="group inline-flex items-center gap-1.5 text-[12px] text-sky-100/65 transition hover:translate-x-0.5 hover:text-white">
+                        <ArrowRight className="h-3 w-3 text-[#0787cf] opacity-0 transition group-hover:opacity-100" />
                         {item.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             ))}
-
-            <div>
-              <h3 className="text-[18px] font-semibold">Download Our App</h3>
-              <div className="mt-4 space-y-3">
-                <div className="rounded-2xl border border-sky-100 bg-white/55 px-4 py-3 text-sm font-semibold">Coming Soon</div>
-                <p className="font-body text-[13px] leading-6 text-slate-600">Our mobile app experience is on the way for Android and iPhone users.</p>
-              </div>
-            </div>
           </div>
 
-          <div className="mt-4 flex flex-col gap-2 border-t border-sky-100 pt-3 font-body text-sm text-slate-500 lg:flex-row lg:items-center lg:justify-between">
-            <p>&copy; 2024 Buyy Tech. All rights reserved.</p>
-            <div className="flex flex-wrap gap-5">
-              <Link className="transition hover:text-blue-700" to="/privacy-policy">
-                Privacy Policy
-              </Link>
-              <Link className="transition hover:text-blue-700" to="/terms-conditions">
-                Terms & Conditions
-              </Link>
+          <section className="flex flex-col gap-5 border-t border-white/10 py-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <p className="text-[10px] font-bold uppercase text-sky-100/50">Secure payment options</p>
+              <div className="mt-3 flex flex-wrap items-center gap-4">
+                {paymentIcons.map((item) => {
+                  const Icon = item.icon
+                  return <Icon key={item.label} className="h-7 w-auto text-white" aria-label={item.label} />
+                })}
+              </div>
             </div>
+            <div className="flex items-center gap-2 text-[11px] font-semibold text-sky-100/65">
+              <ShieldCheck className="h-4 w-4 text-sky-300" />
+              Payments are encrypted and securely processed
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div className="bg-[#031d30]">
+        <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 px-4 py-4 text-[11px] text-sky-100/55 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+          <p>&copy; {new Date().getFullYear()} BuyyTech. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/privacy-policy" className="transition hover:text-white">Privacy</Link>
+            <Link to="/terms-conditions" className="transition hover:text-white">Terms</Link>
+            <a href="https://gobrightglobal.com/" target="_blank" rel="noreferrer" className="font-semibold transition hover:text-white">
+              Developed by <span className="text-red-500 [text-shadow:0_0_10px_rgba(239,68,68,0.55)]">GoBright</span>
+            </a>
           </div>
         </div>
       </div>

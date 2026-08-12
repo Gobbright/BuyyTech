@@ -1,10 +1,11 @@
 import { Heart, ShieldCheck, ShoppingCart, Star, Truck } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import ProductCard from '../Home/components/ProductCard'
 import { electronicPicks, laptopPicks, promoBanners } from '../Home/data/homeData'
 import { getDiscountPercent, slugifyProductName } from '../../utils/productHelpers'
 import { useUser } from '../../context/UserContext'
+import { loadCatalogProduct } from '../../utils/catalog'
 
 const categoryCatalog = {
   Computers: [
@@ -66,7 +67,7 @@ function normalizeCategory(category = '') {
   }
 
   const normalized = aliasMap[category] ?? category
-  return categoryCatalog[normalized] ? normalized : 'Electronics'
+  return normalized || 'Electronics'
 }
 
 function findProductBySlug(productSlug) {
@@ -106,11 +107,32 @@ export default function ProductDetail() {
   const location = useLocation()
   const { productSlug } = useParams()
   const { user, addToCart } = useUser()
-  const stateProduct = location.state?.product ?? null
+  const rawStateProduct = location.state?.product ?? null
+  const stateProduct = rawStateProduct
+    && (rawStateProduct.slug || slugifyProductName(rawStateProduct.name)) === productSlug
+    ? rawStateProduct
+    : null
+  const [apiState, setApiState] = useState({ slug: '', product: null, settled: false })
   const fallbackProduct = useMemo(() => findProductBySlug(productSlug), [productSlug])
-  const product = stateProduct && slugifyProductName(stateProduct.name) === productSlug ? stateProduct : fallbackProduct
+  const apiProduct = apiState.slug === productSlug ? apiState.product : null
+  const product = stateProduct || apiProduct || fallbackProduct
+  const isLoading = !stateProduct && !fallbackProduct && (apiState.slug !== productSlug || !apiState.settled)
   const discountPercent = product ? getDiscountPercent(product.price, product.oldPrice) : null
   const [activeImageIndex, setActiveImageIndex] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    loadCatalogProduct(productSlug)
+      .then((item) => {
+        if (active) setApiState({ slug: productSlug, product: item, settled: true })
+      })
+      .catch(() => {
+        if (active) setApiState({ slug: productSlug, product: null, settled: true })
+      })
+    return () => {
+      active = false
+    }
+  }, [productSlug, stateProduct])
 
   const handleAddToCart = () => {
     addToCart({ ...product, category: categoryName }, 1)
@@ -136,6 +158,10 @@ export default function ProductDetail() {
 
   const handleProductClick = (item) => {
     navigate(`/product/${slugifyProductName(item.name)}`, { state: { product: item } })
+  }
+
+  if (isLoading && !product) {
+    return <main className="min-h-[55vh] bg-white px-6 py-20 text-center text-sm font-semibold text-slate-500">Loading product...</main>
   }
 
   if (!product) {

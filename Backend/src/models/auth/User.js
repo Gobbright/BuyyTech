@@ -44,6 +44,20 @@ const customerNotificationSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const savedLocationSchema = new mongoose.Schema(
+  {
+    label: { type: String, trim: true, maxlength: 120, default: "" },
+    area: { type: String, trim: true, maxlength: 120, default: "" },
+    city: { type: String, trim: true, maxlength: 120, default: "" },
+    district: { type: String, trim: true, maxlength: 120, default: "" },
+    state: { type: String, trim: true, maxlength: 80, default: "" },
+    pincode: { type: String, trim: true, maxlength: 12, default: "" },
+    latitude: { type: Number, default: null },
+    longitude: { type: Number, default: null },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -79,6 +93,10 @@ const userSchema = new mongoose.Schema(
       enum: ["", "Male", "Female"],
       default: "",
     },
+    savedLocation: {
+      type: savedLocationSchema,
+      default: null,
+    },
     password: {
       type: String,
       required: true,
@@ -89,6 +107,10 @@ const userSchema = new mongoose.Schema(
       default: "email-otp",
     },
     emailVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+    lastLoginAt: {
       type: Date,
       default: null,
     },

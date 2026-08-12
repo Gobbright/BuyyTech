@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 import {
   getAllProductModels,
   getProductModelByCategory,
-  productCollections,
 } from "../../models/products/Product.js";
 import Category from "../../models/categories/Category.js";
 import MarketingMessage from "../../models/marketing/MarketingMessage.js";
@@ -22,6 +21,33 @@ const allowedAlignments = new Set(["left", "center", "right", "justify"]);
 const safeHrefPattern = /^(https?:|mailto:|tel:|#|\/)/i;
 const safeImageSrcPattern = /^(https?:|\/api\/media\/|\/uploads\/|\/assets\/)/i;
 const allowedFontFaces = new Set(["arial", "georgia", "verdana", "courier new"]);
+
+const getCatalogProductModels = async () => {
+  const categoryNames = await Category.distinct("name");
+  const models = [
+    ...getAllProductModels(),
+    ...categoryNames.filter(Boolean).map((category) => ({
+      category,
+      model: getProductModelByCategory(category),
+    })),
+  ];
+  const uniqueByCollection = new Map();
+  models.forEach((entry) => uniqueByCollection.set(entry.model.collection.collectionName, entry));
+  return [...uniqueByCollection.values()];
+};
+
+const validateCatalogSelection = async (categoryName, subcategoryName = "") => {
+  const category = await Category.findOne({ name: categoryName, status: 1 }).lean();
+  if (!category) throw badRequest("Choose an active product category.");
+
+  if (!subcategoryName) return;
+  const hasSubcategory = (category.subcategories || []).some((subcategory) => {
+    const name = typeof subcategory === "string" ? subcategory : subcategory?.name;
+    const status = typeof subcategory === "string" ? 1 : Number(subcategory?.status ?? 1);
+    return status === 1 && name === subcategoryName;
+  });
+  if (!hasSubcategory) throw badRequest("Choose an active subcategory for the selected category.");
+};
 
 const escapeHtml = (value = "") =>
   String(value)
@@ -131,8 +157,9 @@ const adminReviewRowsFor = (product = {}) =>
   });
 
 const createProductCode = async () => {
+  const models = await getCatalogProductModels();
   const productGroups = await Promise.all(
-    getAllProductModels().map(({ model }) => model.find({ productCode: /^PRD-/ }).select("productCode"))
+    models.map(({ model }) => model.find({ productCode: /^PRD-/ }).select("productCode"))
   );
   const maxNumber = productGroups.flat().reduce((max, product) => {
     const value = Number(product.productCode?.replace(/\D/g, "") || 0);
@@ -360,8 +387,8 @@ const productInputFrom = (body, { partial = false } = {}) => {
   }
 
   if (body.category !== undefined) {
-    if (!productCollections[body.category]) throw badRequest("Choose a valid product category.");
-    input.category = body.category;
+    input.category = String(body.category || "").trim();
+    if (!input.category) throw badRequest("Choose a valid product category.");
   }
 
   const sizeQuantities = normalizeSizeQuantities(body.sizeQuantities);
@@ -398,7 +425,8 @@ const productMediaReferenceFilter = (mediaPath) => ({
 });
 
 const mediaIsStillReferenced = async (mediaPath) => {
-  const productChecks = getAllProductModels().map(({ model }) =>
+  const models = await getCatalogProductModels();
+  const productChecks = models.map(({ model }) =>
     model.exists(productMediaReferenceFilter(mediaPath))
   );
   const references = await Promise.all([
@@ -437,17 +465,18 @@ export const getProducts = asyncHandler(async (req, res) => {
   const filter = { status: 1 };
 
   if (req.query.category) filter.category = req.query.category;
+  else filter.category = { $in: await Category.distinct("name", { status: 1 }) };
   if (req.admin && req.query.status !== undefined) filter.status = Number(req.query.status);
 
   const limit = Math.max(0, Math.min(Number(req.query.limit || 0), 200));
-  if (req.query.category && !productCollections[req.query.category]) {
+  if (req.query.category && !(await Category.exists({ name: req.query.category, status: 1 }))) {
     res.json({ success: true, data: [] });
     return;
   }
 
   const models = req.query.category
     ? [{ model: getProductModelByCategory(req.query.category) }]
-    : getAllProductModels();
+    : await getCatalogProductModels();
   const productGroups = await Promise.all(
     models.map(({ model }) => model.find(filter).sort({ createdAt: -1 }).lean())
   );
@@ -475,6 +504,7 @@ export const getProductById = asyncHandler(async (req, res) => {
 
 export const createProduct = asyncHandler(async (req, res) => {
   const input = productInputFrom(req.body);
+  await validateCatalogSelection(input.category, input.subcategory);
   const productCode = String(req.body.productCode || (await createProductCode())).trim().toUpperCase();
   const uploadedImages = req.productMedia?.images || [];
   const uploadedImageNames = req.productMedia?.imageNames || [];
@@ -521,6 +551,10 @@ export const updateProduct = asyncHandler(async (req, res) => {
   }
 
   const update = productInputFrom(req.body, { partial: true });
+  await validateCatalogSelection(
+    update.category || existingProduct.category,
+    update.subcategory === undefined ? existingProduct.subcategory : update.subcategory
+  );
   const oldImages = uniqueMedia([...(existingProduct.images || []), existingProduct.image]);
   const oldImageNames = imageNamesFor(
     oldImages,
@@ -706,8 +740,9 @@ export const addProductReview = asyncHandler(async (req, res) => {
 });
 
 export const getAdminReviews = asyncHandler(async (req, res) => {
+  const models = await getCatalogProductModels();
   const productGroups = await Promise.all(
-    getAllProductModels().map(async ({ model }) => {
+    models.map(async ({ model }) => {
       const products = await model
         .find({ "reviews.0": { $exists: true } })
         .select("name productCode slug image category subcategory reviews")
@@ -769,8 +804,9 @@ export const deleteProductReview = asyncHandler(async (req, res) => {
 });
 
 export const getMyReviews = asyncHandler(async (req, res) => {
+  const models = await getCatalogProductModels();
   const productGroups = await Promise.all(
-    getAllProductModels().map(async ({ model }) => {
+    models.map(async ({ model }) => {
       const products = await model
         .find({ "reviews.userId": req.user._id })
         .select("name productCode slug image reviews")
@@ -801,7 +837,8 @@ export const findProductById = async (id, extraFilter = {}) => {
 
   if (mongoose.Types.ObjectId.isValid(identifier)) identifierFilter.push({ _id: identifier });
 
-  for (const { model } of getAllProductModels()) {
+  const models = await getCatalogProductModels();
+  for (const { model } of models) {
     const product = await model.findOne({ ...extraFilter, $or: identifierFilter });
     if (product) return product;
   }

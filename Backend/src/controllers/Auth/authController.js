@@ -234,7 +234,10 @@ const authPayload = (user) => ({
   name: user.name,
   phone: user.phone,
   city: user.city,
+  emailVerified: Boolean(user.emailVerifiedAt),
+  emailVerifiedAt: user.emailVerifiedAt || null,
   gender: user.gender || "",
+  savedLocation: user.savedLocation || null,
   role: user.role,
   label: user.label,
   permissions: user.permissions,
@@ -302,6 +305,17 @@ const normalizeSavedAddress = (body = {}) => {
 
   return address;
 };
+
+const normalizeSavedLocation = (value = {}) => ({
+  label: cleanAddressText(value.label, 120),
+  area: cleanAddressText(value.area, 120),
+  city: cleanAddressText(value.city, 120),
+  district: cleanAddressText(value.district, 120),
+  state: cleanAddressText(value.state, 80),
+  pincode: cleanAddressText(value.pincode, 12),
+  latitude: Number.isFinite(Number(value.latitude)) ? Number(value.latitude) : null,
+  longitude: Number.isFinite(Number(value.longitude)) ? Number(value.longitude) : null,
+});
 
 const sendAdminAuthResponse = (res, adminUser) => {
   const payload = adminPayload(adminUser);
@@ -562,7 +576,7 @@ export const completeGoogleOnboarding = asyncHandler(async (req, res) => {
   res.status(201);
   sendAuthResponse(res, user);
 });
-export const loginUser = asyncHandler(async (req, res) => {
+export const requestLoginOtp = asyncHandler(async (req, res) => {
   const normalizedEmail = normalizeEmail(req.body.email);
   const password = String(req.body.password || "");
 
@@ -605,9 +619,72 @@ export const loginUser = asyncHandler(async (req, res) => {
     );
   }
 
-  sendAuthResponse(res, user);
+  const otp = createOtp();
+  const otpRecord = await saveOtp({
+    email: normalizedEmail,
+    phone: user.phone,
+    purpose: "login",
+    otp,
+    payload: {
+      userId: user._id.toString(),
+      passwordFingerprint: passwordFingerprint(user.password),
+    },
+  });
+
+  await sendOtpMail({ to: normalizedEmail, name: user.name, otp, purpose: "login" });
+
+  res.json({
+    success: true,
+    email: normalizedEmail,
+    sendCount: otpRecord.sendCount,
+    message: "Login OTP sent to your email.",
+  });
 });
 
+export const verifyLoginOtp = asyncHandler(async (req, res) => {
+  const normalizedEmail = normalizeEmail(req.body.email);
+  const otp = String(req.body.otp || "");
+
+  if (!isEmailValid(normalizedEmail) || !/^\d{6}$/.test(otp)) {
+    res.status(400);
+    throw new Error("Enter a valid email and 6-digit OTP.");
+  }
+
+  const record = await getValidOtpRecord({
+    email: normalizedEmail,
+    purpose: "login",
+    otp,
+  });
+
+  if (!record) {
+    res.status(400);
+    throw new Error("Invalid or expired OTP.");
+  }
+
+  const user = await User.findById(record.payload?.userId);
+  if (!user || user.email !== normalizedEmail || user.status === "Deleted") {
+    await AuthOtp.deleteMany({ email: normalizedEmail, purpose: "login" });
+    res.status(404);
+    throw new Error("Account not found.");
+  }
+  if (user.status === "Blocked") {
+    await AuthOtp.deleteMany({ email: normalizedEmail, purpose: "login" });
+    res.status(403);
+    throw new Error("This account is blocked. Please contact support.");
+  }
+  if (record.payload?.passwordFingerprint !== passwordFingerprint(user.password)) {
+    await AuthOtp.deleteMany({ email: normalizedEmail, purpose: "login" });
+    res.status(401);
+    throw new Error("Your password changed after this OTP was sent. Please sign in again.");
+  }
+
+  user.emailVerifiedAt = user.emailVerifiedAt || new Date();
+  user.lastLoginAt = new Date();
+  await user.save();
+  await AuthOtp.deleteMany({ email: normalizedEmail, purpose: "login" });
+
+  sendAuthResponse(res, user);
+});
 export const requestPasswordResetOtp = asyncHandler(async (req, res) => {
   const normalizedEmail = normalizeEmail(req.body.email);
 
@@ -1009,6 +1086,14 @@ export const deleteUser = asyncHandler(async (req, res) => {
 });
 
 export const updateProfile = asyncHandler(async (req, res) => {
+  if (req.body.savedLocation !== undefined && req.body.name === undefined && req.body.phone === undefined) {
+    const nextLocation = normalizeSavedLocation(req.body.savedLocation);
+    req.user.savedLocation = nextLocation.label ? nextLocation : null;
+    await req.user.save();
+    sendAuthResponse(res, req.user);
+    return;
+  }
+
   const { name, phone } = req.body;
   const cleanName = String(name || "").trim();
   const normalizedPhone = normalizePhone(phone);
@@ -1032,6 +1117,10 @@ export const updateProfile = asyncHandler(async (req, res) => {
   req.user.name = cleanName;
   req.user.phone = normalizedPhone;
   req.user.gender = gender;
+  if (req.body.savedLocation !== undefined) {
+    const nextLocation = normalizeSavedLocation(req.body.savedLocation);
+    req.user.savedLocation = nextLocation.label ? nextLocation : null;
+  }
   await req.user.save();
 
   sendAuthResponse(res, req.user);

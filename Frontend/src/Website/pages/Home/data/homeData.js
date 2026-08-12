@@ -11,16 +11,17 @@ import promoBanner6 from '../../../../assets/Images/banner_2/6.png'
 
 export const heroSlides = [
   {
-    id: 'phone',
-    pill: 'NEW ARRIVAL',
-    title: 'Latest 5G Smartphones\nWith AI-Powered Camera',
-    description: 'Discover the newest generation of 5G smartphones with AI-enhanced triple camera systems, 120Hz displays, and all-day battery life. Perfect for creators, gamers, and professionals who demand the best.',
-    price: '$299',
-    oldPrice: '$499',
-    discount: '40% OFF',
-    primaryAction: 'Shop Smartphones Now',
-    secondaryAction: 'Compare Models',
-    image: banner1,
+    id: 'premium-audio',
+    pill: 'New Arrival',
+    title: 'Premium Wireless\nHeadphones',
+    description: 'Premium noise isolation, all-day comfort, and crisp wireless sound for work, travel, and everyday listening.',
+    price: '$49.99',
+    oldPrice: '$89.99',
+    discount: 'Only',
+    primaryAction: 'Shop Now',
+    secondaryAction: 'Explore Audio',
+    image: '/home/premium-headphones-hero.png',
+    reviews: '200+ Reviews',
     imageSize: '48% auto',
   },
   {
@@ -166,6 +167,12 @@ export const promoBanners = [
   },
 ]
 
+export const dreamPcBanners = [
+  { title: 'Build Your Dream PC', image: banner1 },
+  { title: 'Build Your Dream PC', image: banner2 },
+  { title: 'Build Your Dream PC', image: banner3 },
+  { title: 'Build Your Dream PC', image: banner4 },
+]
 export const laptopPicks = [
   {
     name: 'Apple MacBook Air M2',

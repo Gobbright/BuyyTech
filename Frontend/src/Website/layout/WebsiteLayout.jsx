@@ -65,6 +65,7 @@ function buildSeo(pathname) {
 export default function WebsiteLayout() {
   const location = useLocation()
   const { wishlist, cart } = useUser()
+  const isAuthPage = ['/login', '/register'].includes(location.pathname)
 
   useEffect(() => {
     const { title, description } = buildSeo(location.pathname)
@@ -79,9 +80,9 @@ export default function WebsiteLayout() {
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden text-slate-950">
-      <WebsiteNav />
+      <WebsiteNav hideMobileNavigation={isAuthPage} />
       <SideNavBar cartCount={cart.length} wishlistCount={wishlist.length} />
-      <div className="flex-1 pb-24 xl:pb-0">
+      <div className={isAuthPage ? "flex-1" : "flex-1 pb-24 xl:pb-0"}>
         <Outlet />
       </div>
       <WebsiteFooter />
