@@ -1,0 +1,38 @@
+export const demoAdminUsers = [
+  {
+    email: "admin@buyytech.com",
+    password: "admin123",
+    name: "Main Admin",
+    role: "main_admin",
+    access: "All Access",
+    jwtAuth: true,
+    status: 1,
+  },
+  {
+    email: "orders@buyytech.com",
+    password: "orders123",
+    name: "Orders Manager",
+    role: "orders_manager",
+    access: ["orders", "payments", "billing", "category", "product_list", "product_add"],
+    jwtAuth: true,
+    status: 1,
+  },
+  {
+    email: "delivery@buyytech.com",
+    password: "delivery123",
+    name: "Delivery Partner",
+    role: "delivery_partner",
+    access: ["delivery"],
+    jwtAuth: true,
+    status: 1,
+  },
+  {
+    email: "support@buyytech.com",
+    password: "support123",
+    name: "Support Viewer",
+    role: "support_viewer",
+    access: ["users", "video_calls", "enquiries_view"],
+    jwtAuth: true,
+    status: 1,
+  },
+];

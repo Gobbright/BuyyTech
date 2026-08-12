@@ -1,0 +1,235 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+:root {
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-nav: -apple-system-font, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --brand-primary: #0598ce;
+  --brand-primary-dark: #047fae;
+  --brand-primary-soft: #e6f6fb;
+  --brand-primary-border: #8fd6ee;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  label,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  body,
+  span,
+  li,
+  input,
+  textarea,
+  select,
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  .website-theme button {
+    transition:
+      transform 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      box-shadow 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .website-theme button:hover {
+    transform: translateY(-1px);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #e2e8f0;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
+  }
+}
+
+@layer utilities {
+  .website-theme {
+    min-height: 100vh;
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.22)),
+      url('./assets/Images/full_bg.png');
+    background-position: center, center;
+    background-repeat: no-repeat, no-repeat;
+    background-size: cover, cover;
+    background-attachment: fixed, fixed;
+    animation: websiteThemeDrift 16s ease-in-out infinite alternate;
+  }
+
+  .website-theme main.min-h-screen,
+  .website-theme div.min-h-screen {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  .website-theme .bg-white {
+    background-color: #f6fbff !important;
+  }
+
+  .website-theme .bg-slate-50 {
+    background-color: #edf7ff !important;
+  }
+
+  .website-theme .from-blue-50 {
+    --tw-gradient-from: #edf7ff var(--tw-gradient-from-position) !important;
+    --tw-gradient-to: rgb(237 247 255 / 0) var(--tw-gradient-to-position) !important;
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+  }
+
+  .website-theme .to-indigo-50 {
+    --tw-gradient-to: #f7fbff var(--tw-gradient-to-position) !important;
+  }
+
+  .bg-blue-50 { background-color: var(--brand-primary-soft) !important; }
+  .bg-blue-100 { background-color: color-mix(in srgb, var(--brand-primary) 16%, white) !important; }
+  .bg-blue-200 { background-color: color-mix(in srgb, var(--brand-primary) 28%, white) !important; }
+  .bg-blue-600 { background-color: var(--brand-primary) !important; }
+  .bg-blue-700 { background-color: var(--brand-primary-dark) !important; }
+
+  .text-blue-600 { color: var(--brand-primary) !important; }
+  .text-blue-700 { color: var(--brand-primary-dark) !important; }
+
+  .border-blue-200 { border-color: var(--brand-primary-border) !important; }
+  .border-blue-300 { border-color: color-mix(in srgb, var(--brand-primary) 42%, white) !important; }
+  .border-blue-500 { border-color: var(--brand-primary) !important; }
+  .border-blue-600 { border-color: var(--brand-primary) !important; }
+
+  .hover\:bg-blue-50:hover { background-color: var(--brand-primary-soft) !important; }
+  .hover\:bg-blue-600:hover { background-color: var(--brand-primary) !important; }
+  .hover\:bg-blue-700:hover { background-color: var(--brand-primary-dark) !important; }
+
+  .hover\:text-blue-600:hover { color: var(--brand-primary) !important; }
+  .hover\:text-blue-700:hover { color: var(--brand-primary-dark) !important; }
+
+  .hover\:border-blue-200:hover { border-color: var(--brand-primary-border) !important; }
+  .hover\:border-blue-300:hover { border-color: color-mix(in srgb, var(--brand-primary) 42%, white) !important; }
+
+  .admin-theme { font-size: 15px; }
+  .admin-theme .text-xs { font-size: 0.8125rem; }
+  .admin-theme .text-sm { font-size: 0.9375rem; }
+  .admin-theme .text-base { font-size: 1.0625rem; }
+  .admin-theme .text-lg { font-size: 1.1875rem; }
+  .admin-theme .text-xl { font-size: 1.3125rem; }
+  .admin-theme .text-2xl { font-size: 1.625rem; }
+
+  .stock-status { display: inline-flex; align-items: center; border-radius: 8px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+  .stock-status-in { background: rgba(13, 173, 119, 0.18); color: #7af0bf; }
+  .stock-status-low { background: rgba(245, 158, 11, 0.18); color: #ffd27c; }
+  .stock-status-out { background: rgba(239, 68, 68, 0.18); color: #ffb0b0; }
+
+  .promo-marquee {
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .promo-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 1rem;
+    animation: promoMarquee 20s linear infinite;
+    will-change: transform;
+  }
+
+  .promo-marquee-card {
+    flex-shrink: 0;
+  }
+}
+
+@keyframes websiteThemeDrift {
+  0% {
+    background-position: center, center;
+  }
+
+  100% {
+    background-position: center, 52% 48%;
+  }
+}
+
+@keyframes promoMarquee {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-33.3333%);
+  }
+}
+
+@media (max-width: 640px) {
+  .promo-marquee-track {
+    gap: 0.875rem;
+    animation-duration: 16s;
+  }
+}

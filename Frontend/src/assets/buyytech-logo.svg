@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BuyyTech">
+  <rect width="128" height="128" rx="24" fill="#ffffff"/>
+  <path d="M22 32h44c15 0 25 8 25 21 0 7-3 13-9 17 9 4 14 11 14 22 0 15-11 24-29 24H22V32Zm23 19v13h18c4 0 7-3 7-7s-3-6-8-6H45Zm0 31v15h20c6 0 9-3 9-8s-3-7-9-7H45Z" fill="#2f5bea"/>
+  <path d="M84 27h22v21h-9v40c0 7 3 10 9 10h6v18h-11c-11 0-17-3-21-9-4-5-5-12-5-21V48h9V27Z" fill="#13b981"/>
+</svg>

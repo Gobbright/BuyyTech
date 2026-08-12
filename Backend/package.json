@@ -1,0 +1,39 @@
+{
+    "name": "buyytech-backend",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "main": "server.js",
+    "scripts": {
+        "dev": "nodemon server.js",
+        "start": "node server.js",
+        "check": "node --check server.js",
+        "check:mail": "node src/utils/mail/checkMail.js",
+        "check:mail-templates": "node scripts/verifyMailTemplates.js",
+        "migrate:gridfs": "node scripts/migrateUploadsToGridFs.js",
+        "repair:gridfs-refs": "node scripts/relinkMissingGridFsProductImages.js",
+        "repair:legacy-media-refs": "node scripts/relinkLegacyOperationalMedia.js",
+        "cleanup:media": "node scripts/cleanupUnusedMedia.js",
+        "audit:data": "node scripts/auditDataIntegrity.js",
+        "seed:buyytech": "node scripts/seedBuyyTechData.js",
+        "seed:admin-demo": "node scripts/seedAdminDemoData.js",
+        "verify:admin-demo": "node scripts/verifyAdminDemoFlows.js"
+    },
+    "dependencies": {
+        "archiver": "^8.0.0",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.7",
+        "express": "^4.21.2",
+        "express-rate-limit": "^8.6.0",
+        "file-type": "^21.3.4",
+        "helmet": "^8.3.0",
+        "jsonwebtoken": "^9.0.3",
+        "mongoose": "^8.9.5",
+        "multer": "^2.2.0",
+        "nodemailer": "^9.0.3",
+        "razorpay": "^2.9.8"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.9"
+    }
+}
